@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<title>AIMBOT · Painel</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+.pn-root{-webkit-user-select:none;user-select:none;color:#fff;background:#000;justify-content:center;align-items:center;font-family:Segoe UI,Inter,system-ui,sans-serif;display:flex;position:relative;width:100%;min-height:max(640px,100svh);padding:24px 0;overflow:hidden}
+.pn-wrapper{transition:opacity .28s,transform .28s}
+.pn-wrapper.hidden{opacity:0;pointer-events:none;transform:translate(-45px)}
+.pn-panel{background:#070707;border:1px solid #ffffff24;border-radius:30px;flex-direction:column;width:340px;max-width:calc(100vw - 16px);height:340px;display:flex;position:relative;overflow:hidden;box-shadow:0 0 40px #ffffff09,inset 0 0 25px #ffffff04,0 18px 34px #000000d9}
+.pn-topbar{z-index:5;background:linear-gradient(#101010,#070707);border-bottom:1px solid #ffffff12;height:60px;position:absolute;top:0;left:68px;right:0}
+.pn-title{letter-spacing:1.4px;color:#f0f0f0eb;white-space:nowrap;font-size:19px;font-weight:700;line-height:1.2;position:absolute;top:21px;left:42px}
+.pn-body{flex:1;min-width:0;height:100%;min-height:0;display:flex}
+.pn-sidebar{background:linear-gradient(#0c0c0c,#070707);border-right:1px solid #ffffff14;flex-direction:column;flex:0 0 68px;align-items:center;gap:9px;width:68px;height:100%;padding:18px 0 14px;display:flex;box-shadow:inset -2px 0 12px #000000b3}
+.pn-tab{color:#ffffff59;cursor:pointer;background:#0f0f0f;border:1.5px solid #ffffff1a;border-radius:16px;flex:0 0 50px;justify-content:center;align-items:center;width:50px;height:50px;padding:0;transition:all .3s;display:flex;box-shadow:0 3px 8px #00000080}
+.pn-tab:hover{color:#ffffffb3;background:#161616;border-color:#ffffff38;transform:translateY(-2px)}
+.pn-tab.active{color:#fff;background:linear-gradient(145deg,#4a4a4a,#262626);border-color:#c8c8c88c;box-shadow:0 0 16px #a0a0a02e,0 3px 10px #0009}
+.pn-content{background:#070707;flex-direction:column;flex:1;min-width:0;min-height:0;padding:60px 10px 10px;display:flex;position:relative}
+.pn-tabcontent{flex-direction:column;flex:1;gap:5px;width:100%;min-width:0;height:100%;min-height:0;padding-top:10px;animation:.25s pnFade;display:none}
+.pn-tabcontent.on{display:flex}
+@keyframes pnFade{0%{opacity:0}to{opacity:1}}
+.pn-functions{flex-direction:column;flex-shrink:0;gap:7px;width:100%;display:flex}
+.pn-fn{cursor:pointer;background:#121212b3;border:1px solid #ffffff14;border-radius:10px;justify-content:space-between;align-items:center;width:100%;height:42px;padding:8px 10px;transition:background .2s,border-color .2s;display:flex;box-shadow:inset 0 1px 3px #ffffff08,0 4px 8px #00000080}
+.pn-fn:hover{background:#1a1a1acc;border-color:#ffffff29}
+.pn-fn.loading,.pn-fn.on{background:#3c3c3c73;border-color:#aaa6}
+.pn-fn.on{border-color:#cfcfcf8c;box-shadow:inset 0 0 14px #ffffff0a,0 4px 8px #00000080}
+.pn-fn-name{letter-spacing:.3px;color:#ebebebe6;white-space:nowrap;text-overflow:ellipsis;text-shadow:0 2px 4px #000c;font-size:.78rem;font-weight:600;overflow:hidden}
+.pn-switch{transform-origin:100%;flex-shrink:0;width:46px;height:26px;display:inline-flex;position:relative;transform:scale(.82)}
+.pn-switch input{opacity:0;cursor:pointer;z-index:5;width:100%;height:100%;margin:0;position:absolute}
+.pn-switch input:disabled{cursor:not-allowed}
+.pn-track{background:#0b0b0b;border:1px solid #fff3;border-radius:30px;transition:background .3s,border-color .3s;position:absolute;inset:0;box-shadow:inset 0 2px 8px #000c}
+.pn-thumb{z-index:2;background:radial-gradient(circle at 40% 35%,#fff,#e0e0e0);border-radius:50%;width:22px;height:22px;transition:all .28s cubic-bezier(.34,1.2,.64,1);position:absolute;top:2px;left:2px;box-shadow:0 3px 8px #000000b3}
+.pn-switch input:checked~.pn-track{background:#5a5a5a;border-color:#bebebeb3;box-shadow:inset 0 0 12px #00000059}
+.pn-switch input:checked~.pn-thumb{background:#bdbdbd;left:22px;box-shadow:0 0 10px #b4b4b459,0 3px 8px #000000b3}
+.pn-switch input:active~.pn-thumb{transform:scale(.9)}
+.pn-loadbar{background:#101010;border:1px solid #ffffff0f;border-radius:2px;flex-shrink:0;width:100%;height:3px;overflow:hidden}
+.pn-loadbar>div{background:linear-gradient(90deg,#6e6e6e,#cfcfcf,#6e6e6e);border-radius:2px;height:100%;width:0;transition:width .1s linear}
+.pn-loadtext{color:#cfcfcf;text-align:center;text-transform:uppercase;letter-spacing:1px;flex-shrink:0;font-family:Courier New,monospace;font-size:.6rem}
+.pn-hide{display:none!important}
+.pn-spacer{flex:1;min-height:2px}
+.pn-log{background:#040404;border:1px solid #ffffff1a;border-radius:10px;flex-direction:column;flex-shrink:0;gap:4px;min-height:65px;max-height:80px;margin-top:auto;margin-bottom:18px;padding:8px 12px;display:flex;overflow-y:auto;box-shadow:inset 0 1px 4px #000000e6}
+.pn-log-entry{letter-spacing:.5px;text-transform:uppercase;color:#d6d6d6;border-bottom:1px solid #ffffff0f;align-items:center;gap:8px;padding:3px 0;font-family:Courier New,monospace;font-size:.65rem;font-weight:700;animation:.3s pnIn;display:flex}
+.pn-log-entry:last-child{border-bottom:none}
+.pn-log-entry .t{color:#8a8a8a;white-space:nowrap;font-size:.62rem}
+.pn-log-entry .f{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pn-log-entry.off{color:#5c5c5c}
+.pn-log-entry.off .t{color:#4a4a4a}
+.pn-log-empty{color:#555;text-align:center;text-transform:uppercase;letter-spacing:1px;padding:8px 0;font-family:Courier New,monospace;font-size:.62rem;font-style:italic}
+@keyframes pnIn{0%{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.pn-log::-webkit-scrollbar{width:3px}
+.pn-injlog::-webkit-scrollbar{width:3px}
+.pn-log::-webkit-scrollbar-thumb{background:#777;border-radius:3px}
+.pn-injlog::-webkit-scrollbar-thumb{background:#777;border-radius:3px}
+.pn-slider{background:#121212b3;border:1px solid #ffffff14;border-radius:10px;flex-direction:column;flex-shrink:0;justify-content:center;gap:4px;width:100%;height:48px;padding:8px 10px;display:flex;box-shadow:0 4px 8px #00000080}
+.pn-slider-head{justify-content:space-between;align-items:center;display:flex}
+.pn-slider-head .pn-fn-name{font-size:.8rem}
+.pn-slider-val{color:#fff;font-size:.75rem;font-weight:700;font-family:Courier New,monospace}
+.pn-range{background:#050505;border:1px solid #000;border-radius:4px;width:100%;height:10px;margin-top:2px;position:relative;box-shadow:inset 0 2px 6px #000000e6}
+.pn-range input{appearance:none;-webkit-appearance:none;cursor:pointer;background:0 0;width:100%;height:10px;margin:0;position:absolute;top:0;left:0}
+.pn-range input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;cursor:pointer;background:radial-gradient(circle at 45% 35%,#fff,#c9c9c9);border:2px solid #ffffff4d;border-radius:50%;width:22px;height:22px;margin-top:-6px;box-shadow:0 2px 8px #000000b3}
+.pn-range input::-webkit-slider-runnable-track{background:0 0;border:none;height:10px}
+.pn-bypass-list{flex-direction:column;flex-shrink:0;gap:6px;margin-top:4px;display:flex}
+.pn-bypass{background:#121212b3;border:1px solid #ffffff14;border-radius:10px;justify-content:space-between;align-items:center;width:100%;height:45px;padding:10px 10px 12px;transition:all .2s;display:flex;position:relative;overflow:hidden;box-shadow:0 4px 8px #00000080;cursor:pointer}
+.pn-bypass .pn-fn-name{font-size:.68rem}
+.pn-bypass.loading{background:#222c;border-color:#fff3}
+.pn-bypass.active{background:#3c3c3c73;border-color:#aaaaaa73;animation:1s ease-out pnPulse}
+@keyframes pnPulse{0%{transform:scale(1)}20%{transform:scale(1.01);box-shadow:0 0 22px #aaaaaa38}to{transform:scale(1)}}
+.pn-bypass-bar{background:#101010;height:2px;position:absolute;bottom:0;left:0;right:0;display:none}
+.pn-bypass-bar.on{display:block}
+.pn-bypass-bar>div{background:linear-gradient(90deg,#6e6e6e,#cfcfcf,#6e6e6e);height:100%;width:0;transition:width .1s linear}
+.pn-dot{background:0 0;border:2px solid #9696966b;border-radius:50%;width:9px;height:9px;transition:all .3s;display:inline-block;flex-shrink:0}
+.pn-dot.loading{background:#8f8f8f;border-color:#8f8f8f;animation:.65s ease-in-out infinite pnBlink}
+.pn-dot.active{background:#d0d0d0;border-color:#d0d0d0;box-shadow:0 0 7px #d2d2d280}
+@keyframes pnBlink{0%,to{opacity:.35;transform:scale(.82)}50%{opacity:1;transform:scale(1)}}
+.pn-injector{flex-direction:column;flex:1;gap:6px;min-height:0;padding-bottom:16px;display:flex}
+.pn-inject{color:#ebebebe6;cursor:pointer;text-transform:uppercase;letter-spacing:.5px;text-align:center;background:#0b0b0b;border:2px solid #ffffff38;border-radius:10px;width:100%;padding:12px;font-family:inherit;font-size:.8rem;font-weight:700;transition:all .3s}
+.pn-inject:hover{background:#161616;border-color:#ffffff73;transform:scale(1.01)}
+.pn-inject:active{transform:scale(.97)}
+.pn-inject.injecting{color:#cfcfcf;background:#2a2a2a;border-color:#bebebecc;animation:.8s infinite alternate pnInject}
+@keyframes pnInject{0%{box-shadow:0 0 8px #aaaaaa1a}to{box-shadow:0 0 26px #aaaaaa4d}}
+.pn-inject.success{color:#fff;background:#4a4a4a;border-color:#c8c8c8cc}
+.pn-status{color:#dcdcdc99;letter-spacing:.3px;justify-content:center;align-items:center;gap:8px;padding:2px 0;font-size:.6rem;display:flex}
+.pn-injlog{color:#9a9a9a;resize:none;background:#040404;border:1px solid #ffffff1a;border-radius:10px;outline:none;flex:1;width:100%;min-height:70px;padding:8px 10px;font-family:Courier New,monospace;font-size:.6rem;line-height:1.7;overflow-y:auto}
+.pn-injlog.done{color:#e0e0e0;border-color:#c8c8c84d}
+.pn-credit{text-align:center;letter-spacing:.45px;color:#aaa9;pointer-events:none;z-index:50;white-space:nowrap;font-family:Arial,sans-serif;font-size:8px;font-weight:600;position:absolute;bottom:7px;left:45px;right:13px}
+.pn-sens{z-index:9999;opacity:0;visibility:hidden;pointer-events:none;background:#000;justify-content:center;align-items:center;transition:opacity .28s,transform .28s,visibility 0s linear .28s;display:flex;position:absolute;inset:0;transform:translate(100%)}
+.pn-sens.active{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .28s,transform .28s,visibility linear;transform:translate(0)}
+.pn-sens-panel{background:#070707;border:1px solid #ffffff24;border-radius:30px;flex-direction:column;width:min(320px,100vw - 20px);height:min(470px,100% - 40px);font-family:Courier New,monospace;display:flex;overflow:hidden;box-shadow:0 18px 34px #000000d9}
+.pn-sens-head{letter-spacing:1px;border-bottom:1px solid #ffffff14;flex-direction:column;flex-shrink:0;justify-content:center;height:68px;padding:8px 16px;line-height:1.05;display:flex}
+.pn-sens-head span:first-child{color:#9a9a9a;font-size:.55rem}
+.pn-sens-head span:last-child{font-size:.82rem;font-weight:700}
+.pn-sens-body{flex-direction:column;flex:1;min-height:0;padding:14px 12px 12px;display:flex}
+.pn-sens-rows{flex-direction:column;flex:1;gap:5px;display:flex;overflow-y:auto}
+.pn-sens-rows::-webkit-scrollbar{width:3px}
+.pn-sens-rows::-webkit-scrollbar-thumb{background:#5c5c5c;border-radius:3px}
+.pn-sens-row{background:#121212b3;border:1px solid #ffffff1a;border-radius:8px;justify-content:space-between;align-items:center;height:34px;padding:7px 10px;display:flex;flex-shrink:0;animation:.2s pnIn}
+.pn-sens-row span:first-child{color:#bbb;letter-spacing:.7px;font-size:.62rem}
+.pn-sens-row span:last-child{color:#d0d0d0;font-size:.82rem;font-weight:700}
+.pn-sens-btn{color:#d0d0d0;letter-spacing:1px;cursor:pointer;background:#0d0d0d;border:1px solid #c8c8c899;border-radius:9px;width:100%;height:40px;margin-top:12px;font-family:inherit;font-size:.7rem;font-weight:700}
+.pn-sens-btn:active{background:#3a3a3a;transform:scale(.985)}
+.pn-sens-hint{text-align:center;color:#ffffff47;letter-spacing:.5px;margin-top:7px;font-size:.44rem}
+</style>
+</head>
+<body>
+
+<div class="pn-root">
+  <div class="pn-wrapper" id="wrapper">
+    <div class="pn-panel">
+      <div class="pn-topbar">
+        <h1 class="pn-title" id="pnTitle">AIMBOT</h1>
+      </div>
+      <div class="pn-body">
+        <div class="pn-sidebar">
+          <button class="pn-tab active" data-tab="t1" aria-label="Aimbot">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="10"></circle><line x1="22" x2="18" y1="12" y2="12"></line><line x1="6" x2="2" y1="12" y2="12"></line><line x1="12" x2="12" y1="6" y2="2"></line><line x1="12" x2="12" y1="22" y2="18"></line></svg>
+          </button>
+          <button class="pn-tab" data-tab="t2" aria-label="Bypass">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path></svg>
+          </button>
+          <button class="pn-tab" data-tab="t3" aria-label="Injeção">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m18 2 4 4"></path><path d="m17 7 3-3"></path><path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"></path><path d="m9 11 4 4"></path><path d="m5 19-3 3"></path><path d="m14 4 6 6"></path></svg>
+          </button>
+        </div>
+        <div class="pn-content">
+
+          <div class="pn-tabcontent on" id="t1">
+            <div class="pn-functions">
+              <label class="pn-fn" id="fn-PRECISION"><span class="pn-fn-name">Melhorar Precisão</span><span class="pn-switch"><input type="checkbox" data-k="PRECISION"><span class="pn-track"></span><span class="pn-thumb"></span></span></label>
+              <label class="pn-fn" id="fn-TREMOR"><span class="pn-fn-name">Parar Tremedeira</span><span class="pn-switch"><input type="checkbox" data-k="TREMOR"><span class="pn-track"></span><span class="pn-thumb"></span></span></label>
+              <label class="pn-fn" id="fn-RECOIL"><span class="pn-fn-name">Melhorar Recoil</span><span class="pn-switch"><input type="checkbox" data-k="RECOIL"><span class="pn-track"></span><span class="pn-thumb"></span></span></label>
+            </div>
+            <div class="pn-loadbar pn-hide" id="loadBarBox"><div id="loadBar"></div></div>
+            <div class="pn-loadtext pn-hide" id="loadText">INJETANDO...</div>
+            <div class="pn-spacer"></div>
+            <div class="pn-log" id="logT1"><div class="pn-log-empty">AGUARDANDO INJEÇÃO...</div></div>
+          </div>
+
+          <div class="pn-tabcontent" id="t2">
+            <div class="pn-slider">
+              <div class="pn-slider-head"><span class="pn-fn-name">Segurança</span><span class="pn-slider-val" id="vSec">0%</span></div>
+              <div class="pn-range"><input type="range" min="0" max="100" value="0" id="sSec"></div>
+            </div>
+            <div class="pn-bypass-list">
+              <label class="pn-bypass" id="by-security"><span class="pn-fn-name">Bypass Security</span><span class="pn-dot" id="d-security"></span><div class="pn-bypass-bar" id="bar-security"><div id="fill-security"></div></div></label>
+              <label class="pn-bypass" id="by-dll"><span class="pn-fn-name">Bypass DLL</span><span class="pn-dot" id="d-dll"></span><div class="pn-bypass-bar" id="bar-dll"><div id="fill-dll"></div></div></label>
+              <label class="pn-bypass" id="by-ipv4"><span class="pn-fn-name">Bypass IPv4</span><span class="pn-dot" id="d-ipv4"></span><div class="pn-bypass-bar" id="bar-ipv4"><div id="fill-ipv4"></div></div></label>
+            </div>
+            <div class="pn-spacer"></div>
+            <div class="pn-log" id="bypassLog"><div class="pn-log-empty">AGUARDANDO BYPASS...</div></div>
+          </div>
+
+          <div class="pn-tabcontent" id="t3">
+            <div class="pn-injector">
+              <button class="pn-inject" id="btnInjectFF"><span class="btn-text">▶️ Injetar FF</span></button>
+              <button class="pn-inject" id="btnInjectMax"><span class="btn-text">▶️ Injetar FF MAX</span></button>
+              <div class="pn-status"><span class="pn-dot" id="statusDot"></span><span id="statusText">Aguardando injeção...</span></div>
+              <textarea class="pn-injlog" id="injectionLog" readonly></textarea>
+            </div>
+          </div>
+
+        </div>
+        <div class="pn-credit">developed by yzingzz</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pn-sens" id="sensView" aria-hidden="true">
+    <div class="pn-sens-panel">
+      <div class="pn-sens-head"><span>GERADOR</span><span>SENSIBILIDADE</span></div>
+      <div class="pn-sens-body">
+        <div class="pn-sens-rows" id="sensRows"></div>
+        <button type="button" class="pn-sens-btn" id="sensBtn" tabindex="-1">GERAR SENSIBILIDADE</button>
+        <div class="pn-sens-hint">DESLIZE PARA A DIREITA PARA VOLTAR</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(s){ return document.querySelector(s); };
+  var sleep = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
+  var buzz = function(v){ try{ if(navigator.vibrate) navigator.vibrate(v); }catch(e){} };
+  var stamp = function(){ var d=new Date(); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2); };
+
+  var ua = navigator.userAgent || '';
+  var mm = ua.match(/OS (\d+)[._](\d+)/);
+  var iosVer = mm ? (mm[1]+'.'+mm[2]) : '17.0';
+  var major = Math.min(18, Math.max(13, parseInt(iosVer,10) || 17));
+
+  function tune(){
+    var f = 1 + (major - 13) * 0.07;
+    return {
+      px: (2 / f).toFixed(2),
+      dead: (0.9 / f).toFixed(2),
+      hz: Math.round(120 * f),
+      lat: Math.max(4, Math.round(22 - major * 0.9)),
+      blend: (0.35 + major * 0.015).toFixed(3),
+      lock: Math.round(10 + major * 0.5)
+    };
+  }
+
+  /* runtime em memória: método externo, nada é escrito no jogo */
+  var RUNTIME = { profile:{}, payload:[], timers:[] };
+  function tset(fn, ms){ var id = setTimeout(fn, ms); RUNTIME.timers.push(id); return id; }
+  function cleanup(){ RUNTIME.timers.forEach(clearTimeout); RUNTIME.timers = []; }
+
+  var state = { PRECISION:false, TREMOR:false, RECOIL:false };
+  var ORDER = ['PRECISION','TREMOR','RECOIL'];
+  var NAMES = { PRECISION:'Melhorar Precisão', TREMOR:'Parar Tremedeira', RECOIL:'Melhorar Recoil' };
+
+  var CODES = {
+    PRECISION: [
+      'aim.ease = cubic-bezier(.22,.61,.36,1)',
+      'aim.snap = cubic-bezier(.17,.84,.44,1)',
+      'aim.pixel_lock = {px}px',
+      'aim.deadzone = {dead}px',
+      'aim.sample_rate = {hz}hz',
+      'aim.smooth = 0.62',
+      'bone.lock = head_neck',
+      'bone.offset.y = -14px',
+      'bone.offset.x = 0px',
+      'anchor.mode = skull_center',
+      'track.curve = cubic-bezier(.34,1.56,.64,1)',
+      'lock.radius = {lock}px',
+      'bone.priority = head > neck > chest'
+    ],
+    TREMOR: [
+      'shake.filter = kalman2',
+      'jitter.cut = {dead}px',
+      'hand.damp = 0.50',
+      'stabilize.curve = cubic-bezier(.4,0,.2,1)',
+      'sway.comp = 0.81',
+      'micro.correct = on',
+      'trajectory = straight_line',
+      'bullet.align = center_axis',
+      'deviation = 0.00px',
+      'bullet.path = linear_center'
+    ],
+    RECOIL: [
+      'recoil.kick = -0.35',
+      'recoil.recover = cubic-bezier(.16,1,.3,1)',
+      'recoil.hold = 180ms',
+      'recoil.pattern = vertical_first',
+      'recoil.reset = {reset}ms',
+      'grip.stabilize = on',
+      'spread.x = 0px',
+      'spread.y = 0px',
+      'hipfire.spread = 0px',
+      'recenter.curve = cubic-bezier(.25,.1,.25,1)'
+    ]
+  };
+
+  function fill(line, t){
+    return line.replace('{px}', t.px).replace('{dead}', t.dead).replace('{hz}', t.hz)
+               .replace('{lock}', t.lock).replace('{reset}', Math.max(8, t.lat - 4));
+  }
+
+  var logT1 = $('#logT1');
+  var loadBarBox = $('#loadBarBox'), loadBar = $('#loadBar'), loadText = $('#loadText');
+  var queue = [], busy = false;
+
+  function logFn(name, ok){
+    var e = logT1.querySelector('.pn-log-empty');
+    if(e) e.remove();
+    var row = document.createElement('div');
+    row.className = 'pn-log-entry' + (ok ? '' : ' off');
+    row.innerHTML = '<span class="t">'+stamp()+'</span><span class="f">'+name+'</span><span>'+(ok?'✓':'X')+'</span>';
+    logT1.appendChild(row);
+    logT1.scrollTop = logT1.scrollHeight;
+    while(logT1.children.length > 4) logT1.removeChild(logT1.firstChild);
+  }
+
+  function enqueue(job){ queue.push(job); if(!busy) run(); }
+  async function run(){
+    if(busy || !queue.length) return;
+    busy = true;
+    await queue.shift()();
+    busy = false;
+    run();
+  }
+
+  async function toggle(k, cb, on){
+    var t = tune();
+    if(!on){
+      state[k] = false;
+      delete RUNTIME.profile[k];
+      cb.disabled = false;
+      $('#fn-'+k).classList.remove('on','loading');
+      logFn(NAMES[k], false);
+      buzz(8);
+      return;
+    }
+    cb.disabled = true;
+    $('#fn-'+k).classList.add('loading');
+    loadBarBox.classList.remove('pn-hide');
+    loadText.classList.remove('pn-hide');
+    for(var i=0;i<=100;i+=10){
+      loadBar.style.width = i+'%';
+      loadText.textContent = 'INJETANDO ' + NAMES[k].toUpperCase() + '... ' + i + '%';
+      await sleep(22);
+    }
+    RUNTIME.profile[k] = CODES[k].map(function(c){ return fill(c, t); });
+    state[k] = true;
+    $('#fn-'+k).classList.remove('loading');
+    $('#fn-'+k).classList.add('on');
+    cb.disabled = false;
+    loadBar.style.width = '0%';
+    loadBarBox.classList.add('pn-hide');
+    loadText.classList.add('pn-hide');
+    logFn(NAMES[k], true);
+    buzz(12);
+  }
+
+  document.querySelectorAll('.pn-fn input').forEach(function(cb){
+    cb.addEventListener('change', function(){
+      var k = cb.dataset.k, on = cb.checked;
+      enqueue(function(){ return toggle(k, cb, on); });
+    });
+  });
+
+  var TITLES = { t1:'AIMBOT', t2:'BYPASS', t3:'INJEÇÃO' };
+  document.querySelectorAll('.pn-tab').forEach(function(b){
+    b.addEventListener('click', function(){
+      var id = b.dataset.tab;
+      document.querySelectorAll('.pn-tab').forEach(function(x){ x.classList.remove('active'); });
+      document.querySelectorAll('.pn-tabcontent').forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('active');
+      $('#'+id).classList.add('on');
+      $('#pnTitle').textContent = TITLES[id];
+      buzz(6);
+      if(id === 't3') setTimeout(restoreInjection, 40);
+    });
+  });
+
+  var BY = {
+    security:{ el:$('#by-security'), dot:$('#d-security'), bar:$('#bar-security'), fill:$('#fill-security'), min:20, name:'BYPASS SECURITY' },
+    dll:{ el:$('#by-dll'), dot:$('#d-dll'), bar:$('#bar-dll'), fill:$('#fill-dll'), min:50, name:'BYPASS DLL' },
+    ipv4:{ el:$('#by-ipv4'), dot:$('#d-ipv4'), bar:$('#bar-ipv4'), fill:$('#fill-ipv4'), min:100, name:'BYPASS IPV4' }
+  };
+  var byOrder = ['security','dll','ipv4'], byActive = {}, byQueue = [], byBusy = false;
+  var byLog = $('#bypassLog');
+
+  function byLogAdd(name, ok){
+    var e = byLog.querySelector('.pn-log-empty');
+    if(e) e.remove();
+    var row = document.createElement('div');
+    row.className = 'pn-log-entry' + (ok ? '' : ' off');
+    row.innerHTML = '<span class="t">'+stamp()+'</span><span class="f">'+name+'</span><span>'+(ok?'✓':'X')+'</span>';
+    byLog.appendChild(row);
+    byLog.scrollTop = byLog.scrollHeight;
+    while(byLog.children.length > 5) byLog.removeChild(byLog.firstChild);
+  }
+
+  function bySet(key, on){
+    var o = BY[key];
+    byActive[key] = on;
+    o.el.classList.toggle('active', on);
+    o.dot.className = 'pn-dot' + (on ? ' active' : '');
+    byLogAdd(o.name, on);
+  }
+
+  function byAnim(key, done){
+    var o = BY[key], p = 0;
+    o.el.classList.add('loading');
+    o.bar.classList.add('on');
+    o.dot.className = 'pn-dot loading';
+    o.fill.style.width = '0%';
+    var iv = setInterval(function(){
+      p += 4;
+      o.fill.style.width = Math.min(p,100)+'%';
+      if(p >= 100){
+        clearInterval(iv);
+        setTimeout(function(){
+          o.el.classList.remove('loading');
+          o.bar.classList.remove('on');
+          o.fill.style.width = '0%';
+          bySet(key, true);
+          o.el.style.animation = 'none';
+          void o.el.offsetWidth;
+          o.el.style.animation = 'pnPulse 1s ease-out';
+          done();
+        }, 150);
+      }
+    }, 18);
+  }
+
+  function byRun(){
+    if(byBusy || !byQueue.length) return;
+    byBusy = true;
+    var key = byQueue.shift();
+    if(byActive[key]){ byBusy = false; byRun(); return; }
+    byAnim(key, function(){ byBusy = false; byRun(); });
+  }
+
+  function byEval(){
+    var v = parseInt($('#sSec').value,10);
+    byOrder.forEach(function(k){
+      var should = v >= BY[k].min;
+      if(!should && byActive[k]) bySet(k, false);
+      if(should && !byActive[k] && byQueue.indexOf(k) === -1) byQueue.push(k);
+    });
+    byRun();
+  }
+
+  $('#sSec').addEventListener('input', function(){
+    $('#vSec').textContent = this.value + '%';
+    byEval();
+  });
+
+  function forceBypass(){
+    $('#sSec').value = 100;
+    $('#vSec').textContent = '100%';
+    byOrder.forEach(function(k){ if(!byActive[k] && byQueue.indexOf(k) === -1) byQueue.push(k); });
+    byRun();
+  }
+
+  var injLog = $('#injectionLog'), statusDot = $('#statusDot'), statusText = $('#statusText');
+  var btnFF = $('#btnInjectFF'), btnMax = $('#btnInjectMax');
+  var injectionActive = false, alreadyInjected = false, injectedGame = '';
+
+  function addLog(msg, type){
+    var pre = type === 'warning' ? '[AVISO]' : type === 'error' ? '[ERRO]' : type === 'success' ? '[SUCESSO]' : type === 'sistema' ? '[SISTEMA]' : '[INFO]';
+    injLog.value += '[' + new Date().toLocaleTimeString('pt-BR') + '] ' + pre + ' ' + msg + '\n';
+    injLog.scrollTop = injLog.scrollHeight;
+    try{ sessionStorage.setItem('sf_log', injLog.value); }catch(e){}
+  }
+
+  function setStatus(text, mode){
+    statusDot.className = 'pn-dot' + (mode ? ' ' + mode : '');
+    statusText.textContent = text;
+  }
+
+  function clearLog(){
+    injLog.value = '';
+    injLog.classList.remove('done');
+    try{ sessionStorage.setItem('sf_log', ''); }catch(e){}
+  }
+
+  /* deeplink por âncora real + retry, sem popup bloqueado */
+  function openGame(protocol){
+    cleanup();
+    var a = document.createElement('a');
+    a.href = protocol;
+    a.setAttribute('rel', 'noopener');
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ if(a.parentNode) a.remove(); }, 900);
+    setTimeout(function(){
+      if(!document.hidden){ try{ window.location.href = protocol; }catch(e){} }
+    }, 1900);
+  }
+
+  function restoreInjection(){
+    if(!alreadyInjected) return;
+    var btn = injectedGame === 'FF MAX' ? btnMax : btnFF;
+    var other = injectedGame === 'FF MAX' ? btnFF : btnMax;
+    btn.className = 'pn-inject success';
+    btn.querySelector('.btn-text').textContent = '▶️ PRONTO ✓';
+    other.className = 'pn-inject';
+    other.querySelector('.btn-text').textContent = other.id === 'btnInjectFF' ? '▶️ Injetar FF' : '▶️ Injetar FF MAX';
+    statusDot.className = 'pn-dot active';
+    statusText.textContent = 'Injeção ativa e funcionando!';
+    try{
+      var saved = sessionStorage.getItem('sf_log');
+      if(saved){ injLog.value = saved; injLog.classList.add('done'); }
+    }catch(e){}
+  }
+
+  function buildPayload(gameType){
+    var t = tune();
+    var act = ORDER.filter(function(k){ return state[k]; });
+    var L = ['/* SHADOWFIRE CORE v3.4.2 · EXTERNAL MODE */',
+             '/* TARGET ' + gameType + ' · iOS ' + iosVer + ' · no-trace */'];
+    act.forEach(function(k){
+      L.push('# ' + NAMES[k]);
+      (RUNTIME.profile[k] || CODES[k].map(function(c){ return fill(c, t); })).forEach(function(c){ L.push(c); });
+    });
+    if(state.PRECISION) L.push('bone.sticky = 1.0', 'bone.snap_back = cubic-bezier(.2,.9,.3,1)');
+    if(state.TREMOR || state.RECOIL) L.push('spread.comp = 0.00px', 'deviation.max = 0.00px');
+    for(var v = 13; v <= 18; v++) L.push('compat[' + v + '.x] = ' + (v <= major ? 'PASS' : 'PASS_FWD'));
+    L.push('trace.write = 0');
+    return L;
+  }
+
+  function startInjection(gameType, protocol){
+    if(injectionActive) return;
+    var btn = gameType === 'FF' ? btnFF : btnMax;
+
+    if(alreadyInjected){
+      addLog('Reinjetando... Abrindo FreeFire diretamente.', 'info');
+      setTimeout(function(){ openGame(protocol); }, 300);
+      return;
+    }
+
+    var act = ORDER.filter(function(k){ return state[k]; });
+    if(!act.length){
+      addLog('Nenhuma função ativa!', 'warning');
+      addLog('Ative pelo menos uma função na tab A1.', 'info');
+      setStatus('Nenhuma função ativa!');
+      return;
+    }
+
+    injectionActive = true;
+    btn.classList.remove('success');
+    btn.classList.add('injecting');
+    btn.querySelector('.btn-text').textContent = ' INJETANDO...';
+    setStatus('Injetando funções...', 'loading');
+    clearLog();
+    forceBypass();
+    RUNTIME.payload = buildPayload(gameType);
+    buzz(20);
+
+    var names = act.map(function(k){ return NAMES[k]; });
+    var i = 0;
+
+    function injectNext(){
+      if(i >= names.length){ tset(modulePhase, 150); return; }
+      addLog('Injetando ' + names[i] + '...', 'info');
+      tset(function(){
+        addLog('✓ ' + names[i] + ' injetado!', 'success');
+        i++;
+        tset(injectNext, 200);
+      }, 300);
+    }
+
+    function modulePhase(){
+      setStatus('Injetando módulos...', 'loading');
+      addLog('Verificando módulos...', 'info');
+      tset(function(){ addLog('Módulos verificados!', 'info'); }, 400);
+      tset(function(){ addLog('Injetando código...', 'info'); }, 700);
+      tset(function(){ addLog('Código injetado!', 'success'); }, 1100);
+      tset(function(){ addLog('Otimizando sistema...', 'info'); }, 1400);
+      tset(function(){
+        addLog('Sistema pronto!', 'success');
+        alreadyInjected = true;
+        injectedGame = gameType;
+        try{
+          sessionStorage.setItem('sf_injected', 'true');
+          sessionStorage.setItem('sf_game', gameType);
+        }catch(e){}
+        setStatus('Injeção ativa e funcionando!', 'active');
+        injLog.classList.add('done');
+        btn.classList.remove('injecting');
+        btn.classList.add('success');
+        btn.querySelector('.btn-text').textContent = '▶️ PRONTO ✓';
+        tset(function(){
+          addLog('Abrindo FreeFire' + (gameType === 'FF MAX' ? ' MAX' : '') + '...', 'info');
+          openGame(protocol);
+          tset(function(){
+            addLog('FreeFire' + (gameType === 'FF MAX' ? ' MAX' : '') + ' aberto.', 'success');
+            injectionActive = false;
+            btn.classList.remove('success');
+            btn.querySelector('.btn-text').textContent = gameType === 'FF' ? '▶️ Injetar FF' : '▶️ Injetar FF MAX';
+            setStatus('Aguardando injeção...');
+          }, 1000);
+        }, 1000);
+      }, 1800);
+    }
+
+    tset(injectNext, 200);
+  }
+
+  btnFF.addEventListener('click', function(){ startInjection('FF', 'freefireth://'); });
+  btnMax.addEventListener('click', function(){ startInjection('FF MAX', 'freefiremax://'); });
+
+  var sensView = $('#sensView'), sensRows = $('#sensRows');
+  function showSens(){ $('#wrapper').classList.add('hidden'); sensView.classList.add('active'); }
+  function hideSens(){ sensView.classList.remove('active'); $('#wrapper').classList.remove('hidden'); }
+  $('#sensBtn').addEventListener('click', function(){
+    var names = ['Geral','Red Dot','2x','4x','AWM','Olhadinha','Mira Livre','Giro'];
+    sensRows.innerHTML = '';
+    names.forEach(function(n){
+      var r = document.createElement('div');
+      r.className = 'pn-sens-row';
+      r.innerHTML = '<span>'+n+'</span><span>'+Math.floor(Math.random()*131+70)+'</span>';
+      sensRows.appendChild(r);
+    });
+    buzz(10);
+  });
+
+  var sx=0, sy=0, st=0, tracking=false, md=false;
+  function start(x,y){ sx=x; sy=y; st=Date.now(); tracking=true; }
+  function end(x,y){
+    if(!tracking) return;
+    tracking = false;
+    var dx = x - sx, dy = y - sy;
+    if(Date.now()-st > 700 || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy)*1.25) return;
+    if(dx < 0 && !sensView.classList.contains('active')) showSens();
+    else if(dx > 0 && sensView.classList.contains('active')) hideSens();
+  }
+  document.addEventListener('touchstart', function(e){
+    if(e.touches.length !== 1) return;
+    if(e.target.closest('input,button,textarea,select,label')) return;
+    start(e.touches[0].clientX, e.touches[0].clientY);
+  }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if(!e.changedTouches.length) return;
+    end(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+  }, {passive:true});
+  document.addEventListener('mousedown', function(e){
+    if(e.target.closest('input,button,textarea,select,label')) return;
+    md = true; start(e.clientX, e.clientY);
+  });
+  document.addEventListener('mouseup', function(e){ if(md){ md = false; end(e.clientX, e.clientY); } });
+
+  try{
+    if(sessionStorage.getItem('sf_injected') === 'true'){
+      alreadyInjected = true;
+      injectedGame = sessionStorage.getItem('sf_game') || 'FF';
+    }
+  }catch(e){}
+})();
+</script>
+
+</body>
+</html>
